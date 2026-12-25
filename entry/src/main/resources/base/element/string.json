@@ -237,6 +237,22 @@
       "value": "连接"
     },
     {
+      "name": "search_connections",
+      "value": "搜索主机、代理组或节点"
+    },
+    {
+      "name": "connection_order_default",
+      "value": "默认排序"
+    },
+    {
+      "name": "connection_order_desc",
+      "value": "流量从高到低"
+    },
+    {
+      "name": "connection_order_asc",
+      "value": "流量从低到高"
+    },
+    {
       "name": "rules",
       "value": "规则"
     },

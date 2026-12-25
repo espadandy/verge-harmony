@@ -41,6 +41,7 @@ type library struct {
 var libraryLock sync.Mutex
 
 const direct = "mode: rule\ndns:\n  nameserver: [223.5.5.5, 119.29.29.29]\nrules:\n  - MATCH,DIRECT\n"
+const maxProfile = 4 << 20
 
 func (p item) due(now int64) bool {
 	return p.Auto && p.Source != "" && (p.Updated == 0 || now-p.Updated >= 86400) && (p.Attempt == 0 || now-p.Attempt >= 3600)

@@ -62,6 +62,7 @@ func control(req request) (reply, error) {
 			return nil, errors.New("Unknown mode")
 		}
 		tunnel.SetMode(m)
+		return reply{"mode": tunnel.Mode().String()}, nil
 	case "groups":
 		groups := []reply{}
 		for name, p := range tunnel.Proxies() {

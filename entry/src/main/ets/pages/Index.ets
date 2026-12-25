@@ -24,13 +24,15 @@ struct Index {
   @State downs: number[] = [0, 0]
   @State ups: number[] = [0, 0]
   @State visible: boolean = false
-  @State changingProfile: boolean = false
+  @State @Watch('invalidateLibraryRead') changingProfile: boolean = false
+  @State changingMode: boolean = false
   private dir: string = ''
   private timer: number = -1
   private nextCheck: number = 0
   private polling: boolean = false
   private deadline: number = 0
   private generation: number = 0
+  private libraryRead: number = 0
   private observer?: vpnExtension.VpnObserver
   private scroller: Scroller = new Scroller()
   private labels: Resource[] = [$r('app.string.overview'), $r('app.string.profiles'), $r('app.string.groups'),
@@ -61,13 +63,22 @@ struct Index {
   }
 
   private async load(): Promise<void> {
+    const read = ++this.libraryRead
     try {
       const result = await call(this.dir, 'library')
-      this.profiles = result.profiles
-      this.active = result.active
+      if (read === this.libraryRead && !this.changingProfile) {
+        this.profiles = result.profiles
+        this.active = result.active
+      }
     } catch {
-      this.warning = $r('app.string.core_error')
+      if (read === this.libraryRead && !this.changingProfile) {
+        this.warning = $r('app.string.core_error')
+      }
     }
+  }
+
+  private invalidateLibraryRead(): void {
+    this.libraryRead++
   }
 
   onPageShow(): void {
@@ -151,14 +162,16 @@ struct Index {
         }
       }
     } catch {
-      this.warning = $r('app.string.core_error')
+      if (generation === this.generation) {
+        this.warning = $r('app.string.core_error')
+      }
     } finally {
       this.polling = false
     }
   }
 
   private async toggle(): Promise<void> {
-    if (this.pending || this.changingProfile) {
+    if (this.pending || this.changingProfile || this.changingMode) {
       return
     }
     this.warning = ''
@@ -182,12 +195,21 @@ struct Index {
   }
 
   private async setMode(mode: string): Promise<void> {
+    if (this.pending || this.changingMode || this.state.mode === mode) {
+      return
+    }
+    this.changingMode = true
     try {
-      await call(this.dir, 'mode', '', mode)
+      const result = await call(this.dir, 'mode', '', mode)
+      this.generation++
+      if (this.state.online) {
+        this.state.mode = result.mode
+      }
       this.warning = ''
-      await this.poll()
     } catch {
       this.warning = $r('app.string.switch_failed')
+    } finally {
+      this.changingMode = false
     }
   }
 
@@ -239,7 +261,8 @@ struct Index {
             .fontSize(16).fontWeight(FontWeight.Bold).fontColor('#184499')
         }
       }.width('100%').height(46).backgroundColor(Color.White)
-        .enabled(!this.pending && !this.changingProfile && this.profiles.length > 0).onClick(() => { this.toggle() })
+        .enabled(!this.pending && !this.changingProfile && !this.changingMode && this.profiles.length > 0)
+        .onClick(() => { this.toggle() })
     }.width('100%').padding(20).borderRadius(24)
       .linearGradient({ angle: 125, colors: [['#122954', 0], [this.state.online ? '#097F87' : '#2A60D5', 1]] })
     if (this.warning) {
@@ -311,6 +334,7 @@ struct Index {
         Row({ space: 6 }) {
           ForEach(this.modes, (mode: string, i: number) => {
             Button(this.names[i]).height(40).layoutWeight(1).fontSize(14)
+              .enabled(!this.pending && !this.changingMode)
               .backgroundColor(this.state.mode === mode ? accent : surface)
               .fontColor(this.state.mode === mode ? Color.White : muted)
               .onClick(() => { this.setMode(mode) })

@@ -5,6 +5,14 @@ const ink = '#152744'
 const muted = '#677792'
 const delayConcurrency = 4
 
+enum ConnectionOrder {
+  Default,
+  TrafficDescending,
+  TrafficAscending
+}
+
+PersistentStorage.persistProp('connectionOrder', ConnectionOrder.Default)
+
 export function bytes(value: number): string {
   if (value < 1024) {
     return value + ' B'
@@ -23,30 +31,41 @@ export struct Monitor {
   dir: string = ''
   proxies: boolean = false
   @Prop visible: boolean
+  @StorageLink('connectionOrder') order: number = ConnectionOrder.Default
   @State section: number = 0
   @State groups: Group[] = []
-  @State flows: Flow[] = []
+  @State visibleFlows: Flow[] = []
   @State rows: string[] = []
   @State selected: number = 0
   @State search: string = ''
   @State limit: number = 40
   @State testing: string[] = []
+  @State testingGroup: string = ''
   @State delays: Map<string, number> = new Map()
   @State error: boolean = false
+  private flows: Flow[] = []
+  private loading: boolean = false
   private version: number = 0
   private measurement: number = 0
   private timer: number = -1
   private debounce: number = -1
   private actions: string[] = ['connections', 'rules', 'logs']
   private labels: Resource[] = [$r('app.string.connections'), $r('app.string.rules'), $r('app.string.logs')]
+  private sortOptions: SelectOption[] = [
+    { value: $r('app.string.connection_order_default') },
+    { value: $r('app.string.connection_order_desc') },
+    { value: $r('app.string.connection_order_asc') }
+  ]
 
   aboutToAppear(): void {
     this.reload()
-    this.timer = setInterval(() => {
-      if (this.visible && !this.proxies && this.section !== 1) {
-        this.reload()
-      }
-    }, 2000)
+    if (!this.proxies) {
+      this.timer = setInterval(() => {
+        if (this.visible && !this.loading && this.section !== 1) {
+          this.reload()
+        }
+      }, 2000)
+    }
   }
 
   aboutToDisappear(): void {
@@ -59,8 +78,10 @@ export struct Monitor {
 
   private async reload(): Promise<void> {
     const version = ++this.version
+    this.loading = true
     try {
-      const r = await call(this.dir, this.proxies ? 'groups' : this.actions[this.section], '', this.search)
+      const query = !this.proxies && this.section === 1 ? this.search : ''
+      const r = await call(this.dir, this.proxies ? 'groups' : this.actions[this.section], '', query)
       if (version !== this.version) {
         return
       }
@@ -71,7 +92,8 @@ export struct Monitor {
         }
       } else if (this.section === 0) {
         this.flows = r.connections
-      } else {
+        this.updateVisibleFlows()
+      } else if (this.rows.length !== r.rows.length || r.rows.some((row: string, i: number) => row !== this.rows[i])) {
         this.rows = r.rows
       }
       this.error = false
@@ -79,6 +101,23 @@ export struct Monitor {
       if (version === this.version) {
         this.error = true
       }
+    } finally {
+      if (version === this.version) {
+        this.loading = false
+      }
+    }
+  }
+
+  private updateVisibleFlows(): void {
+    const query = this.search.trim().toLowerCase()
+    const flows = query ? this.flows.filter((flow: Flow) =>
+      flow.host.toLowerCase().includes(query) || flow.route.toLowerCase().includes(query)) : this.flows
+    if (this.order === ConnectionOrder.TrafficDescending) {
+      this.visibleFlows = flows.slice().sort((a: Flow, b: Flow) => b.bytes - a.bytes)
+    } else if (this.order === ConnectionOrder.TrafficAscending) {
+      this.visibleFlows = flows.slice().sort((a: Flow, b: Flow) => a.bytes - b.bytes)
+    } else {
+      this.visibleFlows = flows
     }
   }
 
@@ -97,6 +136,7 @@ export struct Monitor {
     }
     const group = this.groups[this.selected].name
     const measurement = ++this.measurement
+    this.testingGroup = group
     for (let offset = 0; offset < nodes.length; offset += delayConcurrency) {
       const batch = nodes.slice(offset, offset + delayConcurrency)
       this.testing = batch
@@ -111,20 +151,25 @@ export struct Monitor {
         return
       }
       const delays = new Map(this.delays)
-      batch.forEach((node: string, index: number) => delays.set(node, results[index]))
+      batch.forEach((node: string, index: number) => delays.set(this.delayKey(group, node), results[index]))
       this.delays = delays
     }
     this.testing = []
   }
 
+  private delayKey(group: string, node: string): string {
+    return `${group.length}:${group}${node}`
+  }
+
   private delayLabel(node: string): ResourceStr {
-    if (this.testing.includes(node)) {
+    const group = this.groups[this.selected].name
+    if (this.testingGroup === group && this.testing.includes(node)) {
       return $r('app.string.testing')
     }
-    if (!this.delays.has(node)) {
+    const ms = this.delays.get(this.delayKey(group, node))
+    if (ms === undefined) {
       return $r('app.string.test')
     }
-    const ms = this.delays.get(node)
     return ms ? ms + ' ms' : $r('app.string.delay_fail')
   }
 
@@ -134,11 +179,14 @@ export struct Monitor {
 
   @Builder
   filter() {
-    Search({ value: this.search, placeholder: $r('app.string.search') }).height(42)
+    Search({ value: this.search, placeholder: !this.proxies && this.section === 0 ?
+      $r('app.string.search_connections') : $r('app.string.search') }).height(42)
       .backgroundColor(Color.White).onChange((v: string) => {
         this.search = v
         this.limit = 40
-        if (!this.proxies) {
+        if (!this.proxies && this.section === 0) {
+          this.updateVisibleFlows()
+        } else if (!this.proxies) {
           this.version++
           clearTimeout(this.debounce)
           this.debounce = setTimeout(() => { this.reload() }, 250)
@@ -212,29 +260,44 @@ export struct Monitor {
           .fontColor(this.section === i ? Color.White : muted)
           .backgroundColor(this.section === i ? accent : Color.White)
           .onClick(() => {
+            if (this.section === i) {
+              return
+            }
+            clearTimeout(this.debounce)
             this.section = i
             this.limit = 40
             this.rows = []
             this.search = ''
+            if (i === 0) {
+              this.updateVisibleFlows()
+            }
             this.reload()
           })
       })
     }
     if (this.section === 0) {
-      if (!this.flows.length) {
-        Text($r('app.string.no_flow')).fontColor(muted).margin({ top: 24 })
+      this.filter()
+      Select(this.sortOptions).selected(this.order).value(this.sortOptions[this.order].value)
+        .onSelect((order: number) => {
+          this.order = order
+          this.limit = 40
+          this.updateVisibleFlows()
+        })
+      if (!this.visibleFlows.length) {
+        Text(this.search.trim() ? $r('app.string.no_match') : $r('app.string.no_flow'))
+          .fontColor(muted).margin({ top: 24 })
       }
-      ForEach(this.flows.slice(0, this.limit), (flow: Flow) => {
+      Repeat<Flow>(this.visibleFlows.slice(0, this.limit)).each((flow: RepeatItem<Flow>) => {
         Row({ space: 10 }) {
           Column({ space: 6 }) {
-            Text(flow.host).fontSize(15).fontColor(ink).fontWeight(FontWeight.Medium)
-            Text(flow.route + ' · ' + bytes(flow.bytes)).fontSize(12).fontColor(muted)
+            Text(flow.item.host).fontSize(15).fontColor(ink).fontWeight(FontWeight.Medium)
+            Text(flow.item.route + ' · ' + bytes(flow.item.bytes)).fontSize(12).fontColor(muted)
           }.layoutWeight(1).alignItems(HorizontalAlign.Start)
           Button($r('app.string.close')).fontSize(13).fontColor('#B33948').backgroundColor('#FFF1F4')
-            .onClick(() => { this.change('close', '', flow.id) })
+            .onClick(() => { this.change('close', '', flow.item.id) })
         }.padding(14).backgroundColor(Color.White).borderRadius(16)
-      }, (f: Flow) => f.id + ':' + f.bytes)
-      this.more(this.flows.length)
+      }).key((f: Flow) => f.id)
+      this.more(this.visibleFlows.length)
     } else {
       if (this.section === 1) {
         this.filter()

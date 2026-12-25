@@ -20,7 +20,7 @@ import (
 	"go.yaml.in/yaml/v3"
 )
 
-const maxProfile = 4 << 20
+const maxSubscription = 8 << 20
 
 var invalidSubscription = errors.New("Invalid subscription")
 
@@ -76,15 +76,15 @@ func fetchThroughCore(ctx context.Context, source, group string) (reply, error) 
 	if res.StatusCode != http.StatusOK {
 		return nil, errors.New("HTTP " + strconv.Itoa(res.StatusCode))
 	}
-	body, err := io.ReadAll(io.LimitReader(res.Body, maxProfile+1))
-	if err != nil || len(body) > maxProfile {
+	body, err := io.ReadAll(io.LimitReader(res.Body, maxSubscription+1))
+	if err != nil || len(body) > maxSubscription {
 		return nil, invalidSubscription
 	}
 	return reply{"yaml": strings.TrimPrefix(string(body), "\ufeff")}, nil
 }
 
 func validateSubscription(text string) error {
-	if len(text) > maxProfile {
+	if len(text) > maxSubscription {
 		return invalidSubscription
 	}
 	raw, err := profile(text)

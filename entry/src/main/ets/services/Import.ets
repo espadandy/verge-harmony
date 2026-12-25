@@ -4,7 +4,8 @@ import { connection, http } from '@kit.NetworkKit'
 import { fileIo as fs, picker } from '@kit.CoreFileKit'
 import { call, Result, UpdateOptions } from './Core'
 
-const LIMIT = 4 * 1024 * 1024
+const fileLimit = 4 * 1024 * 1024
+const subscriptionLimit = 8 * 1024 * 1024
 
 interface RedirectHeaders {
   location?: string
@@ -26,7 +27,7 @@ async function download(url: string, system: boolean): Promise<Result> {
       header: { 'User-Agent': 'clash-verge/v2.6.0-rc' },
       method: http.RequestMethod.GET,
       expectDataType: http.HttpDataType.STRING,
-      maxLimit: LIMIT,
+      maxLimit: subscriptionLimit,
       maxRedirects: 0,
       usingCache: false,
       usingProxy: system,
@@ -149,7 +150,7 @@ export async function openYaml(): Promise<string> {
     const file = await fs.open(files[0], fs.OpenMode.READ_ONLY)
     try {
       const info = await fs.stat(file.fd)
-      if (info.size > LIMIT) {
+      if (info.size > fileLimit) {
         throw new Error('Profile too large')
       }
       const buffer = new ArrayBuffer(info.size)
