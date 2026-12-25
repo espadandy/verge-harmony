@@ -1,0 +1,404 @@
+{
+  "string": [
+    {
+      "name": "overview",
+      "value": "网络概览"
+    },
+    {
+      "name": "profiles",
+      "value": "配置"
+    },
+    {
+      "name": "groups",
+      "value": "代理"
+    },
+    {
+      "name": "activity",
+      "value": "活动"
+    },
+    {
+      "name": "connected",
+      "value": "已连接"
+    },
+    {
+      "name": "offline",
+      "value": "未连接"
+    },
+    {
+      "name": "starting",
+      "value": "正在连接"
+    },
+    {
+      "name": "stopping",
+      "value": "正在断开"
+    },
+    {
+      "name": "start",
+      "value": "连接"
+    },
+    {
+      "name": "stop",
+      "value": "断开"
+    },
+    {
+      "name": "cancel",
+      "value": "取消"
+    },
+    {
+      "name": "denied",
+      "value": "未获 VPN 授权"
+    },
+    {
+      "name": "failed",
+      "value": "操作失败，请检查系统 VPN 状态"
+    },
+    {
+      "name": "invalid",
+      "value": "配置加载失败，请检查节点、规则和网络"
+    },
+    {
+      "name": "timeout",
+      "value": "连接超时，请检查网络与系统 VPN 状态"
+    },
+    {
+      "name": "tun_error",
+      "value": "虚拟网卡启动失败"
+    },
+    {
+      "name": "upload",
+      "value": "上传"
+    },
+    {
+      "name": "download",
+      "value": "下载"
+    },
+    {
+      "name": "traffic",
+      "value": "实时流量"
+    },
+    {
+      "name": "recent",
+      "value": "最近 30 秒"
+    },
+    {
+      "name": "mode",
+      "value": "路由模式"
+    },
+    {
+      "name": "rule",
+      "value": "规则"
+    },
+    {
+      "name": "global",
+      "value": "全局"
+    },
+    {
+      "name": "direct",
+      "value": "直连"
+    },
+    {
+      "name": "direct_title",
+      "value": "直连测试"
+    },
+    {
+      "name": "direct_hint",
+      "value": "直连测试不会转发到代理服务器。导入自己的配置后，可选择节点并查看规则命中情况。"
+    },
+    {
+      "name": "active_profile",
+      "value": "当前配置"
+    },
+    {
+      "name": "add",
+      "value": "添加配置"
+    },
+    {
+      "name": "name",
+      "value": "配置名称"
+    },
+    {
+      "name": "url",
+      "value": "HTTPS 订阅地址"
+    },
+    {
+      "name": "yaml",
+      "value": "粘贴 Mihomo YAML"
+    },
+    {
+      "name": "file",
+      "value": "从文件读取"
+    },
+    {
+      "name": "save",
+      "value": "保存并选用"
+    },
+    {
+      "name": "update",
+      "value": "立即更新"
+    },
+    {
+      "name": "edit",
+      "value": "编辑"
+    },
+    {
+      "name": "delete",
+      "value": "删除"
+    },
+    {
+      "name": "confirm_delete",
+      "value": "确认删除此配置？"
+    },
+    {
+      "name": "selected",
+      "value": "已选用"
+    },
+    {
+      "name": "use",
+      "value": "选用"
+    },
+    {
+      "name": "remote",
+      "value": "订阅"
+    },
+    {
+      "name": "local",
+      "value": "本地"
+    },
+    {
+      "name": "blocked",
+      "value": "连接中可更新订阅。新配置下次连接时生效，切换或删除配置前请先断开。"
+    },
+    {
+      "name": "invalid_yaml",
+      "value": "请检查名称、YAML 格式或订阅内容（上限 4 MB）"
+    },
+    {
+      "name": "duplicate",
+      "value": "名称已存在，请更换名称或编辑原配置"
+    },
+    {
+      "name": "source_fail",
+      "value": "下载失败，原配置已保留。请检查网络或连接可用节点后重试。"
+    },
+    {
+      "name": "file_fail",
+      "value": "无法读取文件，请选择 4 MB 以内的 UTF-8 文本"
+    },
+    {
+      "name": "trust",
+      "value": "仅导入可信来源的配置。订阅地址与配置保存在应用沙箱内。"
+    },
+    {
+      "name": "manual",
+      "value": "本地 YAML"
+    },
+    {
+      "name": "subscription",
+      "value": "在线订阅"
+    },
+    {
+      "name": "test",
+      "value": "测速"
+    },
+    {
+      "name": "testing",
+      "value": "测试中"
+    },
+    {
+      "name": "delay_fail",
+      "value": "超时"
+    },
+    {
+      "name": "test_hint",
+      "value": "点击测速，测试节点到华为网络检测服务的 HTTPS 延迟。"
+    },
+    {
+      "name": "search",
+      "value": "搜索"
+    },
+    {
+      "name": "no_match",
+      "value": "没有匹配项"
+    },
+    {
+      "name": "empty",
+      "value": "此配置没有可用的代理组"
+    },
+    {
+      "name": "connect_hint",
+      "value": "连接后查看实时数据"
+    },
+    {
+      "name": "connections",
+      "value": "连接"
+    },
+    {
+      "name": "rules",
+      "value": "规则"
+    },
+    {
+      "name": "logs",
+      "value": "日志"
+    },
+    {
+      "name": "close",
+      "value": "关闭"
+    },
+    {
+      "name": "no_flow",
+      "value": "暂无活动连接"
+    },
+    {
+      "name": "empty_log",
+      "value": "暂无记录"
+    },
+    {
+      "name": "more",
+      "value": "显示更多"
+    },
+    {
+      "name": "active_count",
+      "value": "活动连接"
+    },
+    {
+      "name": "dns_hint",
+      "value": "直连测试使用 223.5.5.5 和 119.29.29.29 解析域名。此版本仅接管 IPv4 流量。"
+    },
+    {
+      "name": "core_error",
+      "value": "无法读取内核状态"
+    },
+    {
+      "name": "switch_failed",
+      "value": "切换失败，请刷新后重试"
+    },
+    {
+      "name": "refresh",
+      "value": "刷新"
+    },
+    {
+      "name": "link",
+      "value": "关联订阅"
+    },
+    {
+      "name": "daily",
+      "value": "每 24 小时自动更新"
+    },
+    {
+      "name": "manual_only",
+      "value": "仅手动更新"
+    },
+    {
+      "name": "enable_auto",
+      "value": "开启自动更新"
+    },
+    {
+      "name": "pause_auto",
+      "value": "暂停自动更新"
+    },
+    {
+      "name": "restore",
+      "value": "恢复上一版"
+    },
+    {
+      "name": "unlink",
+      "value": "解除关联"
+    },
+    {
+      "name": "via_core",
+      "value": "通过 Mihomo"
+    },
+    {
+      "name": "via_system",
+      "value": "通过系统代理"
+    },
+    {
+      "name": "proxy_update",
+      "value": "通过代理更新"
+    },
+    {
+      "name": "add_remote",
+      "value": "添加在线订阅"
+    },
+    {
+      "name": "fetch_save",
+      "value": "下载并保存"
+    },
+    {
+      "name": "saved_online",
+      "value": "订阅已保存，当前连接不受影响。请重新连接以使用新配置。"
+    },
+    {
+      "name": "saved_offline",
+      "value": "订阅已保存。"
+    },
+    {
+      "name": "invalid_address",
+      "value": "请输入有效的 HTTPS 订阅地址。"
+    },
+    {
+      "name": "changed",
+      "value": "配置已更改，请重新打开后再试。"
+    },
+    {
+      "name": "bad_subscription",
+      "value": "未取得兼容的节点配置，原配置已保留。请检查订阅格式和代理组。"
+    },
+    {
+      "name": "auth_failed",
+      "value": "服务商拒绝了请求，请检查订阅凭据或账户状态。"
+    },
+    {
+      "name": "nodes_hint",
+      "value": "只同步节点和代理组成员，保留本机 DNS 和分流规则。"
+    },
+    {
+      "name": "strategy",
+      "value": "先直连，失败后尝试已连接的 Mihomo 和系统代理。仅允许跳转到已确认的 HTTPS 主机。"
+    },
+    {
+      "name": "retry_hint",
+      "value": "正在尝试更新，失败后将在一小时后重试。"
+    },
+    {
+      "name": "attempts",
+      "value": "下载失败，原配置已保留。请求结果为 %s"
+    },
+    {
+      "name": "redirect_title",
+      "value": "订阅服务器请求跳转"
+    },
+    {
+      "name": "redirect_host",
+      "value": "目标主机为 %s。跳转可能携带订阅凭据。仅在确认属于服务商时允许，更新成功后将为此订阅记住该主机。"
+    },
+    {
+      "name": "allow_host",
+      "value": "允许此主机"
+    },
+    {
+      "name": "redirect_blocked",
+      "value": "已停止跳转，保留原配置。请检查目标主机或订阅地址。"
+    },
+    {
+      "name": "personal_title",
+      "value": "个人规则"
+    },
+    {
+      "name": "personal_hint",
+      "value": "仅对这份配置生效，订阅更新时保留。用 prepend 前置、append 追加、delete 删除。支持 DOMAIN、DOMAIN-SUFFIX、DOMAIN-KEYWORD，目标为 DIRECT 或 REJECT。清空后保存可恢复原规则。"
+    },
+    {
+      "name": "personal_save",
+      "value": "保存个人规则"
+    },
+    {
+      "name": "personal_invalid",
+      "value": "保存失败，请检查 YAML 格式、域名规则和目标。原规则已保留。"
+    },
+    {
+      "name": "personal_saved",
+      "value": "个人规则已保存，下次连接此配置时生效。"
+    }
+  ]
+}
