@@ -1,6 +1,9 @@
 #!/bin/bash
 set -eu
 cd "$(dirname "$0")/.."
+if [ ! -f build-profile.json5 ]; then
+  cp build-profile.example.json5 build-profile.json5
+fi
 export DEVECO_HOME="${DEVECO_HOME:-/Applications/DevEco-Studio.app/Contents}"
 native="${DEVECO_SDK_HOME:-$DEVECO_HOME/sdk}/default/openharmony/native"
 export PATH="$PWD/.local/go/bin:$native/llvm/bin:$PATH"

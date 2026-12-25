@@ -16,7 +16,7 @@ cd verge-harmony
 
 真机安装步骤如下。
 
-1. 在 DevEco Studio 中打开项目。
+1. 在仓库根目录运行 `./scripts/core.sh`，然后用 DevEco Studio 打开项目。脚本会在首次运行时创建本地构建配置，并编译原生内核。
 2. 在运行 HarmonyOS 7.0.0 的 ARM64 手机上启用开发者模式和 USB 调试，通过 USB 连接电脑，并在手机上授权调试。
 3. 在 **File → Project Structure → Project → Signing Configs** 中，使用自己的华为开发者账号启用自动签名。
 4. 选中已连接的手机，运行 **entry**。
