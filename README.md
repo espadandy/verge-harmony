@@ -1,14 +1,10 @@
-# Verge for HarmonyOS
+# Verge 鸿蒙版
 
-This standalone ArkTS / ArkUI project targets HarmonyOS 7.0.0 (API 26.0.0) on
-ARM64 phones. It embeds Mihomo v1.19.35 through a Go shared library and a
-Node-API bridge. It does not need a desktop controller.
+这是一个独立的 ArkTS / ArkUI 项目，适用于运行 HarmonyOS 7.0.0（API 26.0.0）的 ARM64 手机。应用通过 Go 共享库和 Node-API 桥接集成 Mihomo v1.19.35，可以独立运行，无需桌面控制器。
 
-## Build and run
+## 构建和运行
 
-The command-line build below is for macOS. Install DevEco Studio with the
-HarmonyOS 26.0.0 SDK and its native toolchain, and install Go 1.26 on your
-PATH. The first build needs network access for the Go dependencies.
+以下命令行构建步骤适用于 macOS。请安装 DevEco Studio、HarmonyOS 26.0.0 SDK 及配套的原生工具链，并确保 Go 1.26 已加入 `PATH`。首次构建需要联网下载 Go 依赖。
 
 ```sh
 git clone https://github.com/espadandy/verge-harmony.git
@@ -16,112 +12,58 @@ cd verge-harmony
 ./scripts/build.sh
 ```
 
-The script copies the unsigned sample profile on first run, compiles the
-ARM64 core, and builds the HAP. Set `DEVECO_HOME` if DevEco Studio is outside
-`/Applications/DevEco-Studio.app/Contents`. Use `./scripts/core.sh` to rebuild
-the native library before another IDE build after changing Go or C sources.
+脚本首次运行时会复制未签名的示例构建配置，然后编译 ARM64 内核并打包 HAP。如果 DevEco Studio 安装在 `/Applications/DevEco-Studio.app/Contents` 以外的位置，请设置 `DEVECO_HOME`。修改 Go 或 C 源码后，请先运行 `./scripts/core.sh` 重新编译原生库，再用 IDE 构建。
 
-For device installation, open the project in DevEco Studio. Enable developer
-mode and USB debugging on an ARM64 phone running HarmonyOS 7.0.0, connect it
-via USB, and authorize the connection. Under **File → Project Structure →
-Project → Signing Configs**, enable automatic signing with your own Huawei
-developer account. Select the connected phone and run **entry**. If your
-account requires a unique bundle ID, set it in `AppScope/app.json5` before
-signing. The VPN uses the installed app's bundle ID at runtime.
+真机安装步骤如下。
 
-The unsigned HAP is generated under `entry/build/default/outputs/default/`.
-Build profiles with signing credentials, certificates, and generated binaries
-stay local.
+1. 在 DevEco Studio 中打开项目。
+2. 在运行 HarmonyOS 7.0.0 的 ARM64 手机上启用开发者模式和 USB 调试，通过 USB 连接电脑，并在手机上授权调试。
+3. 在 **File → Project Structure → Project → Signing Configs** 中，使用自己的华为开发者账号启用自动签名。
+4. 选中已连接的手机，运行 **entry**。
 
-## First connection
+如果开发者账号要求使用唯一的包名，请在签名前修改 `AppScope/app.json5`。VPN 运行时会读取已安装应用的包名。
 
-Start with the built-in **直连测试** profile. Tap **连接** and grant VPN
-permission. This routes IPv4 through the local core with a single
-`MATCH,DIRECT` rule. DNS uses 223.5.5.5 and 119.29.29.29. Generate traffic
-in another app, then open **活动** to inspect connections, rules and recent
-logs. Tap **断开** to release the VPN.
+未签名的 HAP 位于 `entry/build/default/outputs/default/`。包含签名凭据的构建配置、证书和生成的二进制文件均保存在本地。
 
-Fresh installs include only the direct profile. To proxy traffic, import your
-own Mihomo configuration. Use **配置 → 添加配置** to paste YAML, pick a UTF-8 file, or add an HTTPS
-subscription returning up to 4 MiB of Mihomo YAML. Online subscriptions can
-also be added while connected. Base64 node lists are unsupported.
-The app ships without GeoIP or GeoSite data. Some providers and geographic
-rules may require network access at startup.
+## 首次连接
 
-The Mihomo core ships with the app. Subscription data comes from your
-provider. If the phone cannot reach its subscription URL, use **从文件读取**
-to import an existing YAML file containing working nodes, then connect and
-add the online subscription. The file can be transferred offline from another
-device. A fresh install requires a reachable subscription or a configuration
-with working nodes to establish a proxy connection.
+首次安装只带有 **直连测试** 配置。选中它，点击 **连接** 并授予系统 VPN 权限，即可用一条 `MATCH,DIRECT` 规则让 IPv4 流量经由本地内核直连。测试配置使用 `223.5.5.5` 和 `119.29.29.29` 解析 DNS。用其他应用产生网络流量，再打开 **活动** 查看连接、规则和近期日志。点 **断开** 可关闭 VPN。
 
-Use **关联订阅** on an existing local profile to refresh only its inline nodes
-and group membership. Group names must match. Local DNS, routing rules and the
-order of surviving manual choices are preserved. For a full remote profile,
-use **添加在线订阅** instead. Refreshing a saved profile leaves the selection
-unchanged. Reconnect to apply changes to a running VPN.
+要通过代理节点联网，请导入你自己的 Mihomo 配置。在 **配置 → 添加配置** 中，可以粘贴 YAML、选择 UTF-8 文件，或者添加返回 Mihomo YAML 的 HTTPS 订阅，大小上限为 4 MiB。VPN 已连接时也可以添加在线订阅。当前版本不支持 Base64 节点列表。
 
-Open **配置 → 个人规则** on a profile to edit its local rule list. Use
-`prepend`, `append` and `delete` as YAML lists of complete rules. Supported
-matches are `DOMAIN`, `DOMAIN-SUFFIX` and `DOMAIN-KEYWORD` with a `DIRECT`
-or `REJECT` target. Put priority matches in `prepend` so they run before any
-catch-all rule. Save and reconnect in rule mode. The list survives subscription
-updates and stays separate from the downloaded YAML. Clear the editor and
-save to return to the original rules.
+Mihomo 内核随应用安装，订阅数据由你的服务商提供。如果手机无法访问订阅地址，可以通过 **从文件读取** 导入一份包含可用节点的 YAML，先连接，再添加在线订阅。已有 YAML 可以从另一台设备离线传到手机。首次使用代理需要一个可访问的订阅地址，或一份含可用节点的配置。应用未内置 GeoIP 和 GeoSite 数据，部分代理提供者和地理规则可能需要在启动时联网加载。
 
-**立即更新** tries a direct connection, then the running Mihomo core, then
-the system HTTP proxy if one is configured. **通过代理更新** uses only the
-running core. It uses the first selector group when available and otherwise
-follows the profile rules. TLS verification stays enabled.
+## 订阅和规则
 
-Each download route accepts up to ten HTTPS redirects. A manual refresh asks
-before contacting a new redirect host. Check the hostname and port against
-your provider before approving. The app remembers approvals for that
-subscription after saving a successful refresh. Automatic updates stop on
-unapproved hosts. Edit and save the subscription again to reset approvals.
+对已有本地配置使用 **关联订阅**，可以只更新配置内的节点和代理组成员。组名必须一致。本地 DNS、路由规则以及更新后仍存在的手动选项顺序会保留。如果要直接使用完整的远程配置，请选择 **添加在线订阅**。刷新配置后仍选中原来的配置，重新连接即可应用到 VPN。
 
-With daily refresh enabled, the foreground app or running VPN checks for
-overdue updates. A failed scheduled attempt leaves the saved profile intact
-and allows a retry after one hour. If both processes stop, the next launch
-checks for overdue work. While disconnected, **恢复上一版** restores the
-previous YAML and pauses automatic updates. **解除关联** removes the saved
-URL and keeps the current YAML.
+打开 **配置 → 个人规则** 可以编辑某份配置的本地规则。用 `prepend`、`append` 和 `delete` 三个 YAML 列表填写完整规则。支持 `DOMAIN`、`DOMAIN-SUFFIX` 和 `DOMAIN-KEYWORD` 三种匹配，目标可选 `DIRECT` 或 `REJECT`。需要优先命中的规则放在 `prepend`，以便在兜底规则之前匹配。保存后用规则模式重新连接。个人规则单独保存，订阅更新后仍然保留。清空编辑框并保存即可恢复原规则。
 
-**代理** lists groups and supports node selection where the group permits it.
-Use **测速** for a single member or **全组测速** for all members of the
-selected group, including those outside the current search or page. Each
-test makes an HTTPS request through the member to
-`connectivitycheck.platform.hicloud.com/generate_204`. Mode changes apply
-to the running session. The next connection uses the profile's mode.
+**立即更新** 会依次尝试直连、正在运行的 Mihomo 内核和已配置的系统 HTTP 代理。**通过代理更新** 只经由运行中的内核下载。内核优先使用第一个手动选择组，没有此类组时按当前配置的规则处理。TLS 证书验证始终开启。
 
-## Folding and window size
+每条下载路径最多允许十次 HTTPS 重定向。手动刷新遇到新的重定向主机时会先询问，确认前请核对主机名和端口是否属于服务商。成功保存刷新结果后，应用会记住该订阅已批准的主机。自动更新遇到未经批准的主机时会停止。重新编辑并保存订阅可以清除已有批准记录。
 
-The root view measures available width in vp on resize. Below 600 vp it uses
-bottom navigation and one scrolling page. At 600 vp or wider it shows a
-persistent connection panel and navigation on the left. The content pane
-retains the current page. Rotation and split screen use the same rule.
-The layout uses the available viewport width in both orientations.
+启用每日刷新后，前台应用或正在运行的 VPN 会检查是否到了更新时间。自动刷新失败时会保留已有配置，并在一小时后允许重试。如果两个进程都已停止，下次启动时会检查是否有待更新的配置。VPN 断开时，可以用 **恢复上一版** 恢复上一次的 YAML 并暂停自动更新。**解除关联** 会移除保存的订阅链接并保留当前 YAML。
 
-## Network and storage boundaries
+## 代理组和测速
 
-- The VPN extension prepares Mihomo before requesting a nonblocking virtual
-  interface. It excludes the Verge bundle from VPN routing and passes the
-  interface descriptor to gVisor. Only IPv4 is routed. Do not rely on this
-  build to capture IPv6 traffic or to block traffic after disconnect.
-- A Unix socket under the app files directory connects the UI to the
-  extension. The core disables imported desktop listeners and automatic
-  route manipulation. No TCP control port is exposed.
-- The sandbox stores profile YAML and subscription URLs in plaintext in
-  `profiles.json`. Only import trusted profiles. They can define DNS
-  services, outbound endpoints, provider downloads and certificate settings.
-  Runtime logs may include hostnames and connection metadata. The UI shows
-  up to 120 recent events.
-- Desktop-specific integrations, Merge/Script enhancements, WebDAV backup,
-  visual rule editing and automatic core upgrades are outside this port.
+**代理** 页面列出各个代理组。组类型允许手动选择时，可以点击成员切换。用 **测速** 测单个成员，或用 **全组测速** 测当前组的全部成员，包含当前搜索结果或页面中未显示的成员。每项测试都会通过对应成员向 `connectivitycheck.platform.hicloud.com/generate_204` 发起 HTTPS 请求。
 
-## Credits
+切换运行模式会影响当前连接。下次连接时会使用配置文件中指定的模式。
 
-The application icon and project reference come from
-[Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev).
-[Mihomo](https://github.com/MetaCubeX/mihomo) is pinned in `core/go.mod`.
-See [LICENSE](LICENSE) for GPL-3.0 terms.
+## 折叠屏和窗口布局
+
+页面在窗口尺寸变化时按可用宽度调整布局。宽度小于 600 vp 时，使用底部导航和单列滚动页面。宽度达到 600 vp 时，左侧持续显示连接面板和导航，右侧保留当前内容页。横竖屏切换和分屏都使用同一宽度规则。
+
+## 网络和数据存储
+
+- VPN 扩展先初始化 Mihomo，再申请非阻塞的虚拟网卡。应用自身的包名会被排除在 VPN 路由之外，虚拟网卡的文件描述符会交给 gVisor。当前版本仅接管 IPv4，IPv6 流量和断开后的流量不受 VPN 控制。
+- 界面通过应用文件目录中的 Unix 套接字与 VPN 扩展通信。内核会禁用导入配置中的桌面监听器和自动路由设置，不开放 TCP 控制端口。
+- 应用沙箱中的 `profiles.json` 以明文保存配置 YAML 和订阅链接。请只导入可信配置，因为它们可以指定 DNS 服务、出站地址、远程资源及证书设置。运行日志可能包含主机名和连接元数据，界面最多显示最近 120 条事件。
+- 当前移植版未提供桌面专用集成、Merge/Script 增强、WebDAV 备份、可视化规则编辑和内核自动升级。
+
+## 致谢
+
+应用图标和项目参考来自 [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev)。[Mihomo](https://github.com/MetaCubeX/mihomo) 的版本固定在 `core/go.mod` 中。
+
+项目采用 GPL-3.0 许可，详见 [LICENSE](LICENSE)。
