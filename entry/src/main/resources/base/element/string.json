@@ -201,6 +201,10 @@
       "value": "测速"
     },
     {
+      "name": "test_group",
+      "value": "全组测速"
+    },
+    {
       "name": "testing",
       "value": "测试中"
     },

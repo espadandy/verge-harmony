@@ -48,6 +48,13 @@ also be added while connected. Base64 node lists are unsupported.
 The app ships without GeoIP or GeoSite data. Some providers and geographic
 rules may require network access at startup.
 
+The Mihomo core ships with the app. Subscription data comes from your
+provider. If the phone cannot reach its subscription URL, use **从文件读取**
+to import an existing YAML file containing working nodes, then connect and
+add the online subscription. The file can be transferred offline from another
+device. A fresh install requires a reachable subscription or a configuration
+with working nodes to establish a proxy connection.
+
 Use **关联订阅** on an existing local profile to refresh only its inline nodes
 and group membership. Group names must match. Local DNS, routing rules and the
 order of surviving manual choices are preserved. For a full remote profile,
@@ -81,7 +88,9 @@ previous YAML and pauses automatic updates. **解除关联** removes the saved
 URL and keeps the current YAML.
 
 **代理** lists groups and supports node selection where the group permits it.
-A latency test makes an HTTPS request through the chosen node to
+Use **测速** for a single member or **全组测速** for all members of the
+selected group, including those outside the current search or page. Each
+test makes an HTTPS request through the member to
 `connectivitycheck.platform.hicloud.com/generate_204`. Mode changes apply
 to the running session. The next connection uses the profile's mode.
 

@@ -3,6 +3,7 @@ import { call, Flow, Group } from '../services/Core'
 const accent = '#265DDB'
 const ink = '#152744'
 const muted = '#677792'
+const delayConcurrency = 4
 
 export function bytes(value: number): string {
   if (value < 1024) {
@@ -29,10 +30,11 @@ export struct Monitor {
   @State selected: number = 0
   @State search: string = ''
   @State limit: number = 40
-  @State testing: string = ''
+  @State testing: string[] = []
   @State delays: Map<string, number> = new Map()
   @State error: boolean = false
   private version: number = 0
+  private measurement: number = 0
   private timer: number = -1
   private debounce: number = -1
   private actions: string[] = ['connections', 'rules', 'logs']
@@ -49,6 +51,8 @@ export struct Monitor {
 
   aboutToDisappear(): void {
     this.version++
+    this.measurement++
+    this.testing = []
     clearInterval(this.timer)
     clearTimeout(this.debounce)
   }
@@ -87,21 +91,34 @@ export struct Monitor {
     }
   }
 
-  private async measure(node: string): Promise<void> {
-    const group = this.groups[this.selected].name
-    this.testing = node
-    let delay = 0
-    try {
-      delay = (await call(this.dir, 'delay', group, node)).delay
-    } catch {
-      delay = 0
+  private async measure(nodes: string[]): Promise<void> {
+    if (this.testing.length > 0) {
+      return
     }
-    this.delays.set(node, delay)
-    this.testing = ''
+    const group = this.groups[this.selected].name
+    const measurement = ++this.measurement
+    for (let offset = 0; offset < nodes.length; offset += delayConcurrency) {
+      const batch = nodes.slice(offset, offset + delayConcurrency)
+      this.testing = batch
+      const results = await Promise.all(batch.map(async (node: string): Promise<number> => {
+        try {
+          return (await call(this.dir, 'delay', group, node)).delay
+        } catch {
+          return 0
+        }
+      }))
+      if (measurement !== this.measurement) {
+        return
+      }
+      const delays = new Map(this.delays)
+      batch.forEach((node: string, index: number) => delays.set(node, results[index]))
+      this.delays = delays
+    }
+    this.testing = []
   }
 
   private delayLabel(node: string): ResourceStr {
-    if (node === this.testing) {
+    if (this.testing.includes(node)) {
       return $r('app.string.testing')
     }
     if (!this.delays.has(node)) {
@@ -160,6 +177,9 @@ export struct Monitor {
         Text(this.groups[this.selected].kind).fontColor(muted).fontSize(13)
         Text(this.groups[this.selected].now).fontWeight(FontWeight.Bold).fontColor(ink).fontSize(20)
         Text($r('app.string.test_hint')).fontColor(muted).fontSize(12).lineHeight(18)
+        Button($r('app.string.test_group')).fontSize(13).height(36).backgroundColor(accent)
+          .enabled(this.testing.length === 0 && this.groups[this.selected].nodes.length > 0)
+          .onClick(() => { this.measure(this.groups[this.selected].nodes) })
       }.width('100%').alignItems(HorizontalAlign.Start).padding(16).borderRadius(18).backgroundColor('#E5EDFF')
       this.filter()
       if (this.nodes().length === 0) {
@@ -177,7 +197,7 @@ export struct Monitor {
               }
             })
           Button(this.delayLabel(node)).fontSize(13).height(34).fontColor(accent).backgroundColor('#EDF3FF')
-            .enabled(!this.testing).onClick(() => { this.measure(node) })
+            .enabled(this.testing.length === 0).onClick(() => { this.measure([node]) })
         }.padding({ left: 16, right: 12, top: 6, bottom: 6 }).backgroundColor(Color.White).borderRadius(16)
       }, (node: string) => node)
       this.more(this.nodes().length)
